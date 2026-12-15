@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Create an account — FoodLoop{% endblock %}
+{% block content %}
+<main class="account-page"><section class="account-card">
+  <a class="brand account-brand" href="{% url 'core:home' %}"><span>foodloop<span class="brand-period">.</span></span></a>
+  <p class="eyebrow">Join the loop</p><h1>Create your account</h1>
+  <p class="account-intro">Choose how you’ll take part. Donor and receiving organisation accounts start pending verification.</p>
+  <form method="post" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}<div class="account-field{% if field.name == 'organization_name' or field.name == 'phone' or field.name == 'city' %} organization-field{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="field-help">{{ field.help_text|safe }}</div>{% endif %}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}
+    <button class="btn btn-forest btn-lg-pill w-100" type="submit">Create account <span aria-hidden="true">→</span></button>
+  </form>
+  <p class="account-foot">Already registered? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+</section></main>
+<script>
+  const roleSelect = document.getElementById("id_role");
+  const organizationFields = document.querySelectorAll(".organization-field");
+  function updateOrganizationFields() {
+    const needsOrganization = roleSelect.value !== "volunteer";
+    organizationFields.forEach((field) => { field.hidden = !needsOrganization; });
+  }
+  roleSelect.addEventListener("change", updateOrganizationFields);
+  updateOrganizationFields();
+</script>
+{% endblock %}

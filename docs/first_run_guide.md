@@ -29,6 +29,12 @@ This is the basic Django loop: a URL selects a view, and a view returns a respon
 | `apps/core/urls.py` | Maps `/` to the landing-page view. | Keeping routes near their app helps the project stay organised as it grows. |
 | `apps/core/views.py` | Contains `landing_page`, which asks Django to render the home template. | A view receives a request and decides what response to return. |
 | `apps/core/tests.py` | Checks that the home page returns successfully and contains expected copy. | Tests catch regressions when the project changes. |
+| `apps/accounts/models.py` | Defines FoodLoop users, organisations and receiver capacity. | Models describe the records and relationships Django maps to PostgreSQL tables. |
+| `apps/accounts/admin.py` | Makes account and organisation records manageable in Django admin. | It gives staff a review interface before FoodLoop has custom admin pages. |
+| `apps/accounts/forms.py`, `views.py`, `urls.py` | Handle signup, authentication routing and signed-in profile updates. | Donor and receiver signups create pending organisations; receiver signups also create a capacity profile. |
+| `templates/accounts/` | Contains the account forms and profile page. | These pages reuse FoodLoop's shared layout and styles. |
+| `apps/donations/` | Defines surplus food listings and their donor/receiver pages. | Only verified donor organisations can publish; verified receivers can browse active offers. |
+| `templates/donations/` | Contains the listing, create and access-required pages. | The listing flow shows quantity, pickup location and collection deadline. |
 | `templates/base.html` | Shared page structure, external CSS/Bootstrap links and template blocks. | Shared layout belongs in one place so future pages can reuse it. |
 | `templates/core/home.html` | The landing page content. | Django combines this with the shared base template. |
 | `static/css/site.css` | FoodLoop’s colours, layout, responsive rules and illustrations. | Static files are assets such as CSS, JavaScript and images; they are separate from page templates. |
@@ -112,16 +118,22 @@ python manage.py test apps.core
 
 Django creates a temporary PostgreSQL database named `test_foodloop`, runs the test there, and removes it afterward. This keeps test data away from the regular `foodloop` database. The current landing-page test has passed on this setup.
 
-## Why migrations are waiting
+## Create the database tables
 
 A model is Python’s description of database records; Django’s ORM uses models to work with rows and tables. A migration is Django’s versioned set of instructions for creating or changing those tables.
 
-FoodLoop needs a custom user model for its roles. Django projects should choose that model before applying the first permanent migration, because changing the user table later requires extra database work. So far, the test command applied built-in Django migrations only in its disposable test database. We will define FoodLoop’s user model in the accounts milestone, review it together, and then make and apply the project’s first regular migrations.
+FoodLoop's custom user model is configured and its initial account migration is included in `apps/accounts/migrations/`. Django projects should choose the user model before applying the first permanent migration, because changing it later requires extra database work. With PostgreSQL running and settings configured, apply the migrations to create the account and built-in Django tables:
+
+```powershell
+python manage.py migrate
+```
+
+Public signup supports donors, receiving organisations and volunteers. Donor and receiver organisations begin pending review; staff can update their verification status in Django admin. Admin access requires a staff account.
 
 ## Small glossary
 
 - **Project:** the Django configuration and set of apps that make up the whole website. Here it is `config/` plus the installed apps.
-- **App:** one feature area inside the project. `core` currently owns shared public pages; later apps will own accounts, donations and requests.
+- **App:** one feature area inside the project. `core` owns public pages and `accounts` owns users and organisations; later apps will own donations and requests.
 - **URL pattern:** a rule that connects a web path to a view.
 - **View:** Python code that responds to a browser request.
 - **Template:** an HTML file Django fills in and returns to the browser.

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Your profile — FoodLoop{% endblock %}
+{% block content %}
+<main class="account-page account-page-wide"><section class="account-card">
+  <a class="brand account-brand" href="{% url 'core:home' %}"><span>foodloop<span class="brand-period">.</span></span></a>
+  <p class="eyebrow">Your account</p><h1>Profile</h1>
+  {% if messages %}{% for message in messages %}<div class="alert alert-success" role="status">{{ message }}</div>{% endfor %}{% endif %}
+  <p class="account-intro">Signed in as <strong>{{ request.user.get_full_name|default:request.user.username }}</strong> · {{ request.user.get_role_display }}</p>
+  {% if organization %}<div class="verification-note"><strong>{{ organization.name }}</strong><br>Verification: <span class="status-{{ organization.verification_status }}">{{ organization.get_verification_status_display }}</span>{% if organization.verification_status == "pending" %}<p>Your organisation profile is awaiting staff review. You can update its contact details below.</p>{% elif organization.verification_status == "rejected" %}<p>Please contact the FoodLoop team for information about your organisation’s review.</p>{% endif %}</div>{% endif %}
+  <form method="post">{% csrf_token %}
+    <h2>Your details</h2>{% for field in user_form %}<div class="account-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}
+    {% if organization_form %}<h2>Organisation details</h2>{% for field in organization_form %}<div class="account-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}{% endif %}
+    {% if receiver_form %}<h2>Collection capacity</h2>{% for field in receiver_form %}<div class="account-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}{% endif %}
+    <button class="btn btn-forest btn-lg-pill w-100" type="submit">Save profile</button>
+  </form>
+  <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">{% csrf_token %}<button class="text-link" type="submit">Sign out</button></form>
+</section></main>
+{% endblock %}

@@ -1,0 +1,56 @@
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_http_methods
+
+from apps.accounts.models import Organization, User
+
+from .forms import DonationListingForm
+from .models import DonationListing
+
+
+def _eligible_organization(user, role):
+    organization = user.organization
+    return bool(
+        user.role == role
+        and organization
+        and organization.organization_type == role
+        and organization.verification_status == Organization.VerificationStatus.VERIFIED
+    )
+
+
+@login_required
+def listing_index(request):
+    if _eligible_organization(request.user, User.Role.RECEIVER):
+        listings = DonationListing.objects.filter(
+            status=DonationListing.Status.AVAILABLE,
+            available_until__gt=timezone.now(),
+        ).select_related("organization")
+        audience = "receiver"
+    elif _eligible_organization(request.user, User.Role.DONOR):
+        listings = DonationListing.objects.filter(
+            organization=request.user.organization,
+        ).select_related("organization")
+        audience = "donor"
+    else:
+        return render(request, "donations/access_required.html", status=403)
+
+    return render(request, "donations/list.html", {"listings": listings, "audience": audience})
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def create_listing(request):
+    if not _eligible_organization(request.user, User.Role.DONOR):
+        return render(request, "donations/access_required.html", status=403)
+
+    organization = request.user.organization
+    form = DonationListingForm(request.POST or None, organization=organization)
+    if request.method == "POST" and form.is_valid():
+        listing = form.save(commit=False)
+        listing.organization = organization
+        listing.created_by = request.user
+        listing.save()
+        return redirect("donations:index")
+
+    return render(request, "donations/create.html", {"form": form})

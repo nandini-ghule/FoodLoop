@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign in — FoodLoop{% endblock %}
+{% block content %}
+<main class="account-page"><section class="account-card">
+  <a class="brand account-brand" href="{% url 'core:home' %}"><span>foodloop<span class="brand-period">.</span></span></a>
+  <p class="eyebrow">Welcome back</p><h1>Sign in</h1>
+  {% if form.errors %}<div class="alert alert-danger" role="alert">Your username or password wasn’t recognised. Please try again.</div>{% endif %}
+  {% if next %}<p class="account-intro">Sign in to continue to the page you requested.</p>{% endif %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}" />
+    <div class="account-field"><label for="id_username">Username</label><input type="text" name="username" id="id_username" autocomplete="username" required autofocus></div>
+    <div class="account-field"><label for="id_password">Password</label><input type="password" name="password" id="id_password" autocomplete="current-password" required></div>
+    <button class="btn btn-forest btn-lg-pill w-100" type="submit">Sign in <span aria-hidden="true">→</span></button>
+  </form>
+  <p class="account-foot">New to FoodLoop? <a href="{% url 'accounts:signup' %}">Create an account</a></p>
+</section></main>
+{% endblock %}

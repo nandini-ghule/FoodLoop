@@ -17,13 +17,16 @@ FoodLoop uses a single Django project backed by PostgreSQL. Django views handle 
 | `analytics` | Listed and collected quantities, trends and role-based dashboards |
 | `core` | Shared public pages and site-level views |
 
-These are planned boundaries. Only `core` exists in Milestone 1.
+These are the planned boundaries. `core` serves public pages, `accounts` owns users and organisations, and `donations` owns surplus food listings. The first listing workflow supports publishing and browsing; requests and handoffs remain future work.
 
 ## Initial data model direction
 
-- A custom Django user stores a role; an organisation is a separate entity with verification state and can be related to multiple users.
+- A custom Django user stores a role and an optional primary-organisation foreign key. Many users can belong to one organisation; each user has at most one primary organisation in this first version.
+- Organisation verification state is separate from the user's role. New organisations begin pending review.
+- A receiver profile is a one-to-one extension of a receiving organisation for collection capacity and notes.
 - Receiver-specific capacity and preferences belong in a receiver profile.
 - A donation records its owner, food and quantity details, collection location and deadline, and current lifecycle state.
+- Listings can be created only by verified donor organisations and browsed only by verified receiving organisations.
 - Requests link a receiver organisation to a donation and record the requested amount, decision and timestamps.
 - Pickups link an approved request to an optional volunteer and record actual handoff times.
 - Donation status history records every transition, actor and timestamp.
