@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "apps.accounts.apps.AccountsConfig",
     "apps.donations.apps.DonationsConfig",
+    "apps.requests.apps.RequestsConfig",
     "apps.core",
 ]
 AUTH_USER_MODEL = "accounts.User"
