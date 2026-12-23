@@ -6,12 +6,13 @@ This repository is being developed milestone by milestone as an undergraduate pr
 
 ## Current milestone
 
-**Milestone 3, Step 3A — Food donation listings**
+**Milestone 3, Step 3B — Receiver requests and donor decisions**
 
 - Verified donors can publish surplus food listings with category, quantity, pickup location and deadline.
-- Verified receiving organisations can browse current offers; donors can manage a view of their own listings.
+- Verified receivers can request a quantity; donors can review, approve or decline incoming requests.
+- Approvals lock the listing while checking allocated quantities to prevent over-allocation.
 - Account registration, profile updates and staff organisation review are in place.
-- Requests, matching and pickups are not implemented yet.
+- Matching and pickups are not implemented yet.
 
 ## Technology
 

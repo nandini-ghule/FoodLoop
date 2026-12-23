@@ -17,7 +17,7 @@ FoodLoop uses a single Django project backed by PostgreSQL. Django views handle 
 | `analytics` | Listed and collected quantities, trends and role-based dashboards |
 | `core` | Shared public pages and site-level views |
 
-These are the planned boundaries. `core` serves public pages, `accounts` owns users and organisations, and `donations` owns surplus food listings. The first listing workflow supports publishing and browsing; requests and handoffs remain future work.
+These are the planned boundaries. `core` serves public pages, `accounts` owns users and organisations, `donations` owns surplus food listings, and `requests` owns receiver requests and donor decisions. Pickup handoffs remain future work.
 
 ## Initial data model direction
 

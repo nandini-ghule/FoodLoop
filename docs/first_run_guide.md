@@ -35,6 +35,8 @@ This is the basic Django loop: a URL selects a view, and a view returns a respon
 | `templates/accounts/` | Contains the account forms and profile page. | These pages reuse FoodLoop's shared layout and styles. |
 | `apps/donations/` | Defines surplus food listings and their donor/receiver pages. | Only verified donor organisations can publish; verified receivers can browse active offers. |
 | `templates/donations/` | Contains the listing, create and access-required pages. | The listing flow shows quantity, pickup location and collection deadline. |
+| `apps/requests/` | Handles receiver requests and donor approval or decline. | Approvals reserve quantities under a database row lock to prevent allocating more than a listing offers. |
+| `templates/requests/` | Shows each organisation's incoming or submitted food requests. | Receivers can cancel pending requests; donors decide each pending request. |
 | `templates/base.html` | Shared page structure, external CSS/Bootstrap links and template blocks. | Shared layout belongs in one place so future pages can reuse it. |
 | `templates/core/home.html` | The landing page content. | Django combines this with the shared base template. |
 | `static/css/site.css` | FoodLoop’s colours, layout, responsive rules and illustrations. | Static files are assets such as CSS, JavaScript and images; they are separate from page templates. |
