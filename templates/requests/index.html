@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Food requests — FoodLoop{% endblock %}
+{% block content %}
+<main class="account-page account-page-wide"><section class="account-card donation-card">
+  <a class="brand account-brand" href="{% url 'core:home' %}"><span>foodloop<span class="brand-period">.</span></span></a>
+  <p class="eyebrow">Keep the handoff clear</p>
+  {% if audience == "donor" %}<h1>Incoming requests</h1><p class="account-intro">Review requests for your organisation’s food listings.</p>
+  {% else %}<h1>Your food requests</h1><p class="account-intro">Track requests sent to FoodLoop donors.</p>{% endif %}
+  {% if messages %}{% for message in messages %}<div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}" role="status">{{ message }}</div>{% endfor %}{% endif %}
+  <div class="listing-stack">
+    {% for food_request in requests %}
+      <article class="listing-card request-card">
+        <div class="listing-heading"><div><span class="listing-category">{{ food_request.donation.get_category_display }}</span><h2>{{ food_request.donation.title }}</h2></div><span class="status-pill status-{{ food_request.status }}">{{ food_request.get_status_display }}</span></div>
+        <dl><div><dt>{% if audience == "donor" %}Receiving organisation{% else %}Donor{% endif %}</dt><dd>{% if audience == "donor" %}{{ food_request.receiver_organization.name }}{% else %}{{ food_request.donation.organization.name }}{% endif %}</dd></div><div><dt>Requested</dt><dd>{{ food_request.requested_quantity }} {{ food_request.donation.get_unit_display }}</dd></div><div><dt>Sent</dt><dd>{{ food_request.created_at|date:"M j, Y, g:i a" }}</dd></div></dl>
+        {% if food_request.message %}<p><strong>Receiver’s message:</strong> {{ food_request.message|linebreaksbr }}</p>{% endif %}
+        {% if food_request.donor_message %}<p class="listing-notes"><strong>Donor’s note:</strong> {{ food_request.donor_message|linebreaksbr }}</p>{% endif %}
+        {% if audience == "donor" and food_request.status == "pending" %}
+          <form method="post" action="{% url 'requests:decision' food_request.id %}" class="decision-form">{% csrf_token %}<label for="donor-note-{{ food_request.id }}">Note for receiver <span>(optional)</span></label><textarea id="donor-note-{{ food_request.id }}" name="donor_message" rows="2"></textarea><div class="decision-actions"><button class="btn btn-forest btn-sm-pill" type="submit" name="action" value="approve">Approve request</button><button class="btn btn-outline-forest btn-sm-pill" type="submit" name="action" value="decline">Decline</button></div></form>
+        {% elif audience == "receiver" and food_request.status == "pending" %}
+          <form method="post" action="{% url 'requests:decision' food_request.id %}" class="decision-actions">{% csrf_token %}<button class="btn btn-outline-forest btn-sm-pill" type="submit" name="action" value="cancel">Cancel request</button></form>
+        {% endif %}
+      </article>
+    {% empty %}<div class="listing-empty">{% if audience == "donor" %}No requests have arrived for your listings yet.{% else %}You haven’t requested any food yet. Browse listings to find something suitable.{% endif %}</div>
+    {% endfor %}
+  </div>
+  <p class="account-foot"><a href="{% url 'donations:index' %}">Back to food listings</a></p>
+  <p class="account-foot"><a href="{% url 'accounts:profile' %}">Back to your profile</a></p>
+</section></main>
+{% endblock %}

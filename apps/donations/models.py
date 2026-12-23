@@ -1,6 +1,8 @@
 from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models import Sum
+from decimal import Decimal
 from django.utils import timezone
 
 from apps.accounts.models import Organization
@@ -67,4 +69,15 @@ class DonationListing(models.Model):
 
     @property
     def is_available(self):
-        return self.status == self.Status.AVAILABLE and self.available_until > timezone.now()
+        return (
+            self.status == self.Status.AVAILABLE
+            and self.available_until > timezone.now()
+            and self.remaining_quantity > 0
+        )
+
+    @property
+    def remaining_quantity(self):
+        approved = self.donation_requests.filter(status="approved").aggregate(
+            total=Sum("requested_quantity")
+        )["total"]
+        return self.quantity - (approved or Decimal("0"))
