@@ -76,8 +76,14 @@ class DonationListing(models.Model):
         )
 
     @property
+    def allocated_quantity(self):
+        if not hasattr(self, "_allocated_quantity"):
+            approved = self.donation_requests.filter(status="approved").aggregate(
+                total=Sum("requested_quantity")
+            )["total"]
+            self._allocated_quantity = approved or Decimal("0")
+        return self._allocated_quantity
+
+    @property
     def remaining_quantity(self):
-        approved = self.donation_requests.filter(status="approved").aggregate(
-            total=Sum("requested_quantity")
-        )["total"]
-        return self.quantity - (approved or Decimal("0"))
+        return self.quantity - self.allocated_quantity
