@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Case, IntegerField, Sum, Value, When
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -36,7 +36,14 @@ def request_index(request):
     elif _eligible_organization(request.user, User.Role.DONOR):
         requests = DonationRequest.objects.filter(
             donation__organization=request.user.organization,
-        ).select_related("donation", "receiver_organization")
+        ).select_related("donation", "receiver_organization").order_by(
+            Case(
+                When(status=DonationRequest.Status.PENDING, then=Value(0)),
+                default=Value(1),
+                output_field=IntegerField(),
+            ),
+            "-created_at",
+        )
         audience = "donor"
     else:
         return render(request, "donations/access_required.html", status=403)
