@@ -56,7 +56,7 @@ def create_request(request, listing_id):
         DonationListing.objects.select_related("organization"),
         pk=listing_id,
     )
-    form = DonationRequestForm(request.POST or None)
+    form = DonationRequestForm(request.POST or None, listing=listing)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
             listing = get_object_or_404(
