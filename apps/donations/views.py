@@ -35,6 +35,10 @@ def listing_index(request):
         ).select_related("organization").annotate(
             receiver_request_status=Subquery(active_request.values("status")[:1]),
         )
+        categories = DonationListing.Category.choices
+        selected_category = request.GET.get("category", "")
+        if selected_category in dict(categories):
+            listings = listings.filter(category=selected_category)
         audience = "receiver"
     elif _eligible_organization(request.user, User.Role.DONOR):
         listings = DonationListing.objects.filter(
@@ -44,7 +48,12 @@ def listing_index(request):
     else:
         return render(request, "donations/access_required.html", status=403)
 
-    return render(request, "donations/list.html", {"listings": listings, "audience": audience})
+    return render(request, "donations/list.html", {
+        "listings": listings,
+        "audience": audience,
+        "categories": categories if audience == "receiver" else (),
+        "selected_category": selected_category if audience == "receiver" else "",
+    })
 
 
 @login_required

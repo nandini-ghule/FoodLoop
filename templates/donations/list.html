@@ -11,6 +11,7 @@
   {% else %}
     <h1>Available nearby</h1>
     <p class="account-intro">Current food offers from verified FoodLoop donors.</p>
+    <form method="get" class="listing-filter"><label for="listing-category">Filter by food type</label><select id="listing-category" name="category"><option value="">All food types</option>{% for value, label in categories %}<option value="{{ value }}"{% if selected_category == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn btn-outline-forest btn-sm-pill" type="submit">Apply filter</button></form>
   {% endif %}
   <div class="listing-stack">
     {% for listing in listings %}
