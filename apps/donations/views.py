@@ -1,9 +1,11 @@
 from django.contrib.auth.decorators import login_required
+from django.db.models import OuterRef, Subquery
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from apps.accounts.models import Organization, User
+from apps.requests.models import DonationRequest
 
 from .forms import DonationListingForm
 from .models import DonationListing
@@ -22,10 +24,17 @@ def _eligible_organization(user, role):
 @login_required
 def listing_index(request):
     if _eligible_organization(request.user, User.Role.RECEIVER):
+        active_request = DonationRequest.objects.filter(
+            donation=OuterRef("pk"),
+            receiver_organization=request.user.organization,
+            status__in=(DonationRequest.Status.PENDING, DonationRequest.Status.APPROVED),
+        ).order_by("-created_at")
         listings = DonationListing.objects.filter(
             status=DonationListing.Status.AVAILABLE,
             available_until__gt=timezone.now(),
-        ).select_related("organization")
+        ).select_related("organization").annotate(
+            receiver_request_status=Subquery(active_request.values("status")[:1]),
+        )
         audience = "receiver"
     elif _eligible_organization(request.user, User.Role.DONOR):
         listings = DonationListing.objects.filter(

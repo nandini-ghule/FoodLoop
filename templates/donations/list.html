@@ -20,7 +20,9 @@
         {% if listing.handling_notes %}<p class="listing-notes"><strong>Handling:</strong> {{ listing.handling_notes|linebreaksbr }}</p>{% endif %}
         <dl><div><dt>Donor</dt><dd>{{ listing.organization.name }}</dd></div><div><dt>Pickup location</dt><dd>{{ listing.pickup_location }}</dd></div><div><dt>Available until</dt><dd>{{ listing.available_until|date:"M j, Y, g:i a" }}</dd></div></dl>
         {% if listing.status == "closed" or not listing.is_available %}<span class="status-rejected">Closed or past deadline</span>{% endif %}
-        {% if audience == "receiver" and listing.is_available %}<a class="btn btn-forest btn-sm-pill listing-request-link" href="{% url 'requests:create' listing.id %}">Request food <span aria-hidden="true">→</span></a>{% endif %}
+        {% if audience == "receiver" and listing.receiver_request_status == "pending" %}<span class="status-pill status-pending">Request pending</span> <a class="listing-request-link" href="{% url 'requests:index' %}">View request</a>
+        {% elif audience == "receiver" and listing.receiver_request_status == "approved" %}<span class="status-pill status-approved">Request approved</span> <a class="listing-request-link" href="{% url 'requests:index' %}">View request</a>
+        {% elif audience == "receiver" and listing.is_available %}<a class="btn btn-forest btn-sm-pill listing-request-link" href="{% url 'requests:create' listing.id %}">Request food <span aria-hidden="true">→</span></a>{% endif %}
       </article>
     {% empty %}
       <div class="listing-empty">{% if audience == "donor" %}No listings yet. Add your first surplus food offer above.{% else %}There are no active food listings at the moment. Check back soon.{% endif %}</div>
