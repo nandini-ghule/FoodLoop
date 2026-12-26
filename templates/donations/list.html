@@ -26,7 +26,7 @@
         {% elif audience == "receiver" and listing.is_available %}<a class="btn btn-forest btn-sm-pill listing-request-link" href="{% url 'requests:create' listing.id %}">Request food <span aria-hidden="true">→</span></a>{% endif %}
       </article>
     {% empty %}
-      <div class="listing-empty">{% if audience == "donor" %}No listings yet. Add your first surplus food offer above.{% else %}There are no active food listings at the moment. Check back soon.{% endif %}</div>
+      <div class="listing-empty">{% if audience == "donor" %}<p>No listings yet. Add your first surplus food offer above.</p>{% else %}<p>{% if selected_category %}No active offers match this food type.{% else %}There are no active food listings at the moment. Check back soon.{% endif %}</p>{% if selected_category %}<a href="{% url 'donations:index' %}">Show all food types</a>{% endif %}{% endif %}</div>
     {% endfor %}
   </div>
   <p class="account-foot"><a href="{% url 'requests:index' %}">{% if audience == "donor" %}Review incoming requests{% else %}View your requests{% endif %}</a></p>

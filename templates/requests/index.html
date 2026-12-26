@@ -20,7 +20,7 @@
           <form method="post" action="{% url 'requests:decision' food_request.id %}" class="decision-actions">{% csrf_token %}<button class="btn btn-outline-forest btn-sm-pill" type="submit" name="action" value="cancel">Cancel request</button></form>
         {% endif %}
       </article>
-    {% empty %}<div class="listing-empty">{% if audience == "donor" %}No requests have arrived for your listings yet.{% else %}You haven’t requested any food yet. Browse listings to find something suitable.{% endif %}</div>
+    {% empty %}<div class="listing-empty">{% if audience == "donor" %}<p>No requests have arrived for your listings yet.</p><a href="{% url 'donations:index' %}">View your food listings</a>{% else %}<p>You haven’t requested any food yet. Browse listings to find something suitable.</p><a href="{% url 'donations:index' %}">Browse available food</a>{% endif %}</div>
     {% endfor %}
   </div>
   <p class="account-foot"><a href="{% url 'donations:index' %}">Back to food listings</a></p>
