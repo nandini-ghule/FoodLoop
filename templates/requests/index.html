@@ -6,11 +6,11 @@
   <p class="eyebrow">Keep the handoff clear</p>
   {% if audience == "donor" %}<h1>Incoming requests</h1><p class="account-intro">Review requests for your organisation’s food listings.</p>
   {% else %}<h1>Your food requests</h1><p class="account-intro">Track requests sent to FoodLoop donors.</p>{% endif %}
-  {% if messages %}{% for message in messages %}<div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}" role="status">{{ message }}</div>{% endfor %}{% endif %}
+  {% if messages %}{% for message in messages %}<div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}" role="status" aria-live="polite">{{ message }}</div>{% endfor %}{% endif %}
   <div class="listing-stack">
     {% for food_request in requests %}
       <article class="listing-card request-card">
-        <div class="listing-heading"><div><span class="listing-category">{{ food_request.donation.get_category_display }}</span><h2>{{ food_request.donation.title }}</h2></div><span class="status-pill status-{{ food_request.status }}">{{ food_request.get_status_display }}</span></div>
+        <div class="listing-heading"><div><span class="listing-category">{{ food_request.donation.get_category_display }}</span><h2>{{ food_request.donation.title }}</h2></div><span class="status-pill status-{{ food_request.status }}" role="status">{{ food_request.get_status_display }}</span></div>
         <dl><div><dt>{% if audience == "donor" %}Receiving organisation{% else %}Donor{% endif %}</dt><dd>{% if audience == "donor" %}{{ food_request.receiver_organization.name }}{% else %}{{ food_request.donation.organization.name }}{% endif %}</dd></div><div><dt>Requested</dt><dd>{{ food_request.requested_quantity }} {{ food_request.donation.get_unit_display }}</dd></div><div><dt>Sent</dt><dd>{{ food_request.created_at|date:"M j, Y, g:i a" }}</dd></div></dl>
         {% if food_request.message %}<p><strong>Receiver’s message:</strong> {{ food_request.message|linebreaksbr }}</p>{% endif %}
         {% if food_request.donor_message %}<p class="listing-notes"><strong>Donor’s note:</strong> {{ food_request.donor_message|linebreaksbr }}</p>{% endif %}
