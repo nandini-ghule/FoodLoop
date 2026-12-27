@@ -172,6 +172,7 @@ body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);-
 .status-pill.status-approved{background:#dcebd8;color:#28653a}
 .status-pill.status-declined,.status-pill.status-cancelled{background:#f1e2dc;color:#8b4a3e}
 .decision-form{margin-top:17px;padding-top:15px;border-top:1px solid var(--line)}
+.request-listing-context{margin:12px 0;padding:10px 12px;border-radius:4px;background:#f2f3e9;color:var(--forest);font-size:11px;line-height:1.6}
 .decision-form label{display:block;font-size:11px;font-weight:700;color:var(--forest);margin-bottom:6px}
 .decision-form label span{font-weight:400;color:var(--muted)}
 .decision-form textarea{display:block;width:100%;padding:9px 11px;border:1px solid #cfd7c9;border-radius:4px;font:13px var(--sans)}
