@@ -21,7 +21,10 @@ class DonationRequestForm(forms.ModelForm):
         if listing is not None:
             remaining = listing.remaining_quantity
             quantity_field.max_value = remaining
-            quantity_field.validators.append(MaxValueValidator(remaining))
+            quantity_field.validators.append(MaxValueValidator(
+                remaining,
+                message=f"Request no more than {remaining} {listing.get_unit_display()}.",
+            ))
             quantity_field.widget.attrs["max"] = str(remaining)
             quantity_field.help_text = f"Up to {remaining} {listing.get_unit_display()} are available."
 
