@@ -71,9 +71,17 @@ class DonationListing(models.Model):
     def is_available(self):
         return (
             self.status == self.Status.AVAILABLE
-            and self.available_until > timezone.now()
-            and self.remaining_quantity > 0
+            and not self.is_expired
+            and not self.is_fully_allocated
         )
+
+    @property
+    def is_expired(self):
+        return self.available_until <= timezone.now()
+
+    @property
+    def is_fully_allocated(self):
+        return self.remaining_quantity <= 0
 
     @property
     def allocated_quantity(self):
