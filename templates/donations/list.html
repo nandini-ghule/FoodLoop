@@ -16,7 +16,7 @@
   <div class="listing-stack">
     {% for listing in listings %}
       <article class="listing-card">
-        <div class="listing-heading"><div><span class="listing-category">{{ listing.get_category_display }}</span><h2>{{ listing.title }}</h2></div><span class="listing-quantity">{% if audience == "receiver" %}{{ listing.remaining_quantity }} available{% else %}{{ listing.remaining_quantity }} available / {{ listing.quantity }} total{% endif %} {{ listing.get_unit_display }}</span></div>
+        <div class="listing-heading"><div><span class="listing-category">{{ listing.get_category_display }}</span><h2>{{ listing.title }}</h2></div><span class="listing-quantity">{% if audience == "receiver" %}{{ listing.remaining_quantity|floatformat:"-2" }} available{% else %}{{ listing.remaining_quantity|floatformat:"-2" }} available / {{ listing.quantity|floatformat:"-2" }} total{% endif %} {{ listing.get_unit_display }}</span></div>
         <p>{{ listing.description|linebreaksbr }}</p>
         {% if listing.handling_notes %}<p class="listing-notes"><strong>Handling:</strong> {{ listing.handling_notes|linebreaksbr }}</p>{% endif %}
         <dl><div><dt>Donor</dt><dd>{{ listing.organization.name }}</dd></div><div><dt>Pickup location</dt><dd>{{ listing.pickup_location }}</dd></div><div><dt>Available until</dt><dd>{{ listing.available_until|date:"M j, Y, g:i a" }}</dd></div></dl>
