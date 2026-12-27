@@ -39,6 +39,8 @@ def listing_index(request):
         selected_category = request.GET.get("category", "")
         if selected_category in dict(categories):
             listings = listings.filter(category=selected_category)
+        else:
+            selected_category = ""
         audience = "receiver"
     elif _eligible_organization(request.user, User.Role.DONOR):
         listings = DonationListing.objects.filter(
