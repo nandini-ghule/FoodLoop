@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import OuterRef, Subquery
 from django.shortcuts import redirect, render
@@ -73,6 +74,7 @@ def create_listing(request):
         listing.organization = organization
         listing.created_by = request.user
         listing.save()
+        messages.success(request, "Your food listing has been published.")
         return redirect("donations:index")
 
     return render(request, "donations/create.html", {"form": form})
