@@ -66,6 +66,9 @@ class ProfileForm(forms.ModelForm):
         model = User
         fields = ("first_name", "last_name", "email")
 
+    def clean_email(self):
+        return self.cleaned_data["email"].strip().lower()
+
 
 class OrganizationProfileForm(forms.ModelForm):
     class Meta:
