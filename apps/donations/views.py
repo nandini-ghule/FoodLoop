@@ -32,6 +32,8 @@ def listing_index(request):
         listings = DonationListing.objects.filter(
             status=DonationListing.Status.AVAILABLE,
             available_until__gt=timezone.now(),
+            organization__organization_type=Organization.Type.DONOR,
+            organization__verification_status=Organization.VerificationStatus.VERIFIED,
         ).select_related("organization").annotate(
             receiver_request_status=Subquery(active_request.values("status")[:1]),
         )
