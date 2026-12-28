@@ -18,6 +18,11 @@ class DonationListingForm(forms.ModelForm):
             "handling_notes",
         )
         widgets = {
+            "quantity": forms.NumberInput(attrs={
+                "min": "0.01",
+                "step": "0.01",
+                "inputmode": "decimal",
+            }),
             "description": forms.Textarea(attrs={"rows": 3}),
             "available_until": forms.DateTimeInput(attrs={"type": "datetime-local"}),
             "handling_notes": forms.Textarea(attrs={"rows": 3}),
@@ -25,6 +30,7 @@ class DonationListingForm(forms.ModelForm):
 
     def __init__(self, *args, organization=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["quantity"].help_text = "Enter a positive amount, then choose its unit below."
         if organization and not self.instance.pk and not self.initial.get("pickup_location"):
             address = ", ".join(
                 part for part in (
