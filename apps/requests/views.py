@@ -63,11 +63,13 @@ def create_request(request, listing_id):
         DonationListing.objects.select_related("organization"),
         pk=listing_id,
     )
+    if not listing_is_still_open(listing):
+        return render(request, "requests/unavailable.html", {"listing": listing}, status=409)
     form = DonationRequestForm(request.POST or None, listing=listing)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
             listing = get_object_or_404(
-                DonationListing.objects.select_for_update(),
+                DonationListing.objects.select_for_update().select_related("organization"),
                 pk=listing_id,
             )
             already_requested = DonationRequest.objects.filter(
@@ -78,7 +80,7 @@ def create_request(request, listing_id):
             requested_quantity = form.cleaned_data["requested_quantity"]
             if already_requested:
                 form.add_error(None, "You already have a pending or approved request for this listing.")
-            elif not listing.is_available:
+            elif not listing_is_still_open(listing):
                 form.add_error(None, "This listing is no longer available.")
             elif requested_quantity > listing.remaining_quantity:
                 form.add_error(
@@ -94,8 +96,6 @@ def create_request(request, listing_id):
                 messages.success(request, "Your request was sent to the donor.")
                 return redirect("requests:index")
 
-    if not listing.is_available and request.method == "GET":
-        return render(request, "requests/unavailable.html", {"listing": listing}, status=409)
     return render(request, "requests/create.html", {"form": form, "listing": listing})
 
 
@@ -180,4 +180,7 @@ def listing_is_still_open(donation):
     return (
         donation.status == DonationListing.Status.AVAILABLE
         and donation.available_until > timezone.now()
+        and donation.remaining_quantity > 0
+        and donation.organization.organization_type == Organization.Type.DONOR
+        and donation.organization.verification_status == Organization.VerificationStatus.VERIFIED
     )
