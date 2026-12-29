@@ -48,9 +48,18 @@ def request_index(request):
     else:
         return render(request, "donations/access_required.html", status=403)
 
+    statuses = DonationRequest.Status.choices
+    selected_status = request.GET.get("status", "")
+    if selected_status in dict(statuses):
+        requests = requests.filter(status=selected_status)
+    else:
+        selected_status = ""
+
     return render(request, "requests/index.html", {
         "requests": requests,
         "audience": audience,
+        "statuses": statuses,
+        "selected_status": selected_status,
     })
 
 
