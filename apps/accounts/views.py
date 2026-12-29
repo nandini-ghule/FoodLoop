@@ -5,7 +5,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
 
 from .forms import OrganizationProfileForm, ProfileForm, ReceiverProfileForm, SignUpForm
-from .models import User
+from .models import Organization, User
 
 
 @require_http_methods(["GET", "POST"])
@@ -48,6 +48,13 @@ def profile(request):
             with transaction.atomic():
                 user_form.save()
                 if organization_form:
+                    if (
+                        organization_form.has_changed()
+                        and organization.verification_status == Organization.VerificationStatus.VERIFIED
+                    ):
+                        organization_form.instance.verification_status = (
+                            Organization.VerificationStatus.PENDING
+                        )
                     organization_form.save()
                 if receiver_form:
                     if receiver_form.instance.pk is None:
