@@ -48,6 +48,7 @@ def request_index(request):
     else:
         return render(request, "donations/access_required.html", status=403)
 
+    pending_count = requests.filter(status=DonationRequest.Status.PENDING).count()
     statuses = DonationRequest.Status.choices
     selected_status = request.GET.get("status", "")
     if selected_status in dict(statuses):
@@ -60,6 +61,7 @@ def request_index(request):
         "audience": audience,
         "statuses": statuses,
         "selected_status": selected_status,
+        "pending_count": pending_count,
     })
 
 

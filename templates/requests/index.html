@@ -6,6 +6,7 @@
   <p class="eyebrow">Keep the handoff clear</p>
   {% if audience == "donor" %}<h1>Incoming requests</h1><p class="account-intro">Review requests for your organisation’s food listings.</p>
   {% else %}<h1>Your food requests</h1><p class="account-intro">Track requests sent to FoodLoop donors.</p>{% endif %}
+  {% if pending_count %}<p class="pending-count" role="status">{{ pending_count }} {% if audience == "donor" %}request{% if pending_count != 1 %}s{% endif %} need your decision{% else %}request{% if pending_count != 1 %}s{% endif %} awaiting a donor decision{% endif %}.</p>{% endif %}
   {% if messages %}{% for message in messages %}<div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}" role="status" aria-live="polite">{{ message }}</div>{% endfor %}{% endif %}
   <form method="get" class="listing-filter request-filter"><label for="request-status">Filter by status<select id="request-status" name="status"><option value="">All requests</option>{% for value, label in statuses %}<option value="{{ value }}"{% if selected_status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><button class="btn btn-outline-forest btn-sm-pill" type="submit">Apply filter</button></form>
   <div class="listing-stack">
