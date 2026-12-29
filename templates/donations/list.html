@@ -12,7 +12,7 @@
   {% else %}
     <h1>Available nearby</h1>
     <p class="account-intro">Current food offers from verified FoodLoop donors.</p>
-    <form method="get" class="listing-filter"><label for="listing-category">Filter by food type</label><select id="listing-category" name="category"><option value="">All food types</option>{% for value, label in categories %}<option value="{{ value }}"{% if selected_category == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn btn-outline-forest btn-sm-pill" type="submit">Apply filter</button></form>
+    <form method="get" class="listing-filter"><label for="listing-search">Search food or donor<input id="listing-search" type="search" name="q" value="{{ search_query }}" maxlength="100" placeholder="e.g. vegetables or cafe"></label><label for="listing-category">Food type<select id="listing-category" name="category"><option value="">All food types</option>{% for value, label in categories %}<option value="{{ value }}"{% if selected_category == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><button class="btn btn-outline-forest btn-sm-pill" type="submit">Search listings</button></form>
   {% endif %}
   <div class="listing-stack">
     {% for listing in listings %}
@@ -27,7 +27,7 @@
         {% elif audience == "receiver" and listing.is_available %}<a class="btn btn-forest btn-sm-pill listing-request-link" href="{% url 'requests:create' listing.id %}">Request food <span aria-hidden="true">→</span></a>{% endif %}
       </article>
     {% empty %}
-      <div class="listing-empty">{% if audience == "donor" %}<p>No listings yet. Add your first surplus food offer above.</p>{% else %}<p>{% if selected_category %}No active offers match this food type.{% else %}There are no active food listings at the moment. Check back soon.{% endif %}</p>{% if selected_category %}<a href="{% url 'donations:index' %}">Show all food types</a>{% endif %}{% endif %}</div>
+      <div class="listing-empty">{% if audience == "donor" %}<p>No listings yet. Add your first surplus food offer above.</p>{% else %}<p>{% if selected_category or search_query %}No active offers match those filters.{% else %}There are no active food listings at the moment. Check back soon.{% endif %}</p>{% if selected_category or search_query %}<a href="{% url 'donations:index' %}">Clear search and filters</a>{% endif %}{% endif %}</div>
     {% endfor %}
   </div>
   <p class="account-foot"><a href="{% url 'requests:index' %}">{% if audience == "donor" %}Review incoming requests{% else %}View your requests{% endif %}</a></p>

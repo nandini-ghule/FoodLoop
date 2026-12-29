@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import OuterRef, Subquery
+from django.db.models import OuterRef, Q, Subquery
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
@@ -40,10 +40,17 @@ def listing_index(request):
         )
         categories = DonationListing.Category.choices
         selected_category = request.GET.get("category", "")
+        search_query = request.GET.get("q", "").strip()[:100]
         if selected_category in dict(categories):
             listings = listings.filter(category=selected_category)
         else:
             selected_category = ""
+        if search_query:
+            listings = listings.filter(
+                Q(title__icontains=search_query)
+                | Q(description__icontains=search_query)
+                | Q(organization__name__icontains=search_query)
+            )
         audience = "receiver"
     elif _eligible_organization(request.user, User.Role.DONOR):
         listings = DonationListing.objects.filter(
@@ -58,6 +65,7 @@ def listing_index(request):
         "audience": audience,
         "categories": categories if audience == "receiver" else (),
         "selected_category": selected_category if audience == "receiver" else "",
+        "search_query": search_query if audience == "receiver" else "",
     })
 
 
