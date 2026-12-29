@@ -1,6 +1,9 @@
+from decimal import Decimal
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import OuterRef, Q, Subquery
+from django.db.models import DecimalField, OuterRef, Q, Subquery, Sum, Value
+from django.db.models.functions import Coalesce
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
@@ -22,6 +25,23 @@ def _eligible_organization(user, role):
     )
 
 
+def _with_allocation_totals(listings):
+    approved_totals = DonationRequest.objects.filter(
+        donation_id=OuterRef("pk"),
+        status=DonationRequest.Status.APPROVED,
+    ).order_by().values("donation_id").annotate(
+        total=Sum("requested_quantity"),
+    ).values("total")[:1]
+    amount_field = DecimalField(max_digits=8, decimal_places=2)
+    return listings.annotate(
+        allocated_quantity_total=Coalesce(
+            Subquery(approved_totals, output_field=amount_field),
+            Value(Decimal("0.00"), output_field=amount_field),
+            output_field=amount_field,
+        ),
+    )
+
+
 @login_required
 def listing_index(request):
     if _eligible_organization(request.user, User.Role.RECEIVER):
@@ -38,6 +58,7 @@ def listing_index(request):
         ).select_related("organization").annotate(
             receiver_request_status=Subquery(active_request.values("status")[:1]),
         )
+        listings = _with_allocation_totals(listings)
         categories = DonationListing.Category.choices
         selected_category = request.GET.get("category", "")
         search_query = request.GET.get("q", "").strip()[:100]
@@ -53,9 +74,9 @@ def listing_index(request):
             )
         audience = "receiver"
     elif _eligible_organization(request.user, User.Role.DONOR):
-        listings = DonationListing.objects.filter(
+        listings = _with_allocation_totals(DonationListing.objects.filter(
             organization=request.user.organization,
-        ).select_related("organization")
+        ).select_related("organization"))
         audience = "donor"
     else:
         return render(request, "donations/access_required.html", status=403)
