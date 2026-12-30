@@ -67,4 +67,5 @@ def profile(request):
         "organization_form": organization_form,
         "receiver_form": receiver_form,
         "organization": organization,
+        "role_label": "Administrator" if request.user.is_superuser else request.user.get_role_display(),
     })

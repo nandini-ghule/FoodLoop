@@ -17,8 +17,9 @@
         </ul>
         <div class="nav-actions d-flex align-items-center gap-3">
           {% if request.user.is_authenticated %}
-            {% if request.user.role == "donor" or request.user.role == "receiver" %}<a class="login-link" href="{% url 'donations:index' %}">{% if request.user.role == "donor" %}My listings{% else %}Find food{% endif %}</a>{% endif %}
-            {% if request.user.role == "donor" or request.user.role == "receiver" %}<a class="login-link" href="{% url 'requests:index' %}">Requests</a>{% endif %}
+            {% if not request.user.is_superuser %}
+              {% if request.user.role == "donor" or request.user.role == "receiver" %}<a class="login-link" href="{% url 'donations:index' %}">{% if request.user.role == "donor" %}My listings{% else %}Find food{% endif %}</a><a class="login-link" href="{% url 'requests:index' %}">Requests</a>{% endif %}
+            {% endif %}
             <a class="login-link" href="{% url 'accounts:profile' %}">My profile</a>
             <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-forest btn-sm-pill" type="submit">Sign out</button></form>
           {% else %}
