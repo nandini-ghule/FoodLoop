@@ -2,11 +2,12 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.db.models import DecimalField, OuterRef, Q, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_POST, require_http_methods
 
 from apps.accounts.models import Organization, User
 from apps.requests.models import DonationRequest
@@ -107,3 +108,30 @@ def create_listing(request):
         return redirect("donations:index")
 
     return render(request, "donations/create.html", {"form": form})
+
+
+@login_required
+@require_POST
+def close_listing(request, listing_id):
+    if not _eligible_organization(request.user, User.Role.DONOR):
+        return render(request, "donations/access_required.html", status=403)
+
+    with transaction.atomic():
+        listing = get_object_or_404(
+            DonationListing.objects.select_for_update(),
+            pk=listing_id,
+            organization=request.user.organization,
+        )
+        if listing.status != DonationListing.Status.AVAILABLE:
+            messages.info(request, "This food listing is already closed.")
+        elif DonationRequest.objects.filter(
+            donation=listing,
+            status=DonationRequest.Status.PENDING,
+        ).exists():
+            messages.error(request, "Decide the pending requests before closing this listing.")
+        else:
+            listing.status = DonationListing.Status.CLOSED
+            listing.save(update_fields=["status", "updated_at"])
+            messages.success(request, "Your food listing has been closed.")
+
+    return redirect("donations:index")
