@@ -45,13 +45,15 @@ def profile(request):
         if receiver_form:
             forms.append(receiver_form)
         if all(form.is_valid() for form in forms):
+            verification_reset = bool(
+                organization_form
+                and organization_form.has_changed()
+                and organization.verification_status == Organization.VerificationStatus.VERIFIED
+            )
             with transaction.atomic():
                 user_form.save()
                 if organization_form:
-                    if (
-                        organization_form.has_changed()
-                        and organization.verification_status == Organization.VerificationStatus.VERIFIED
-                    ):
+                    if verification_reset:
                         organization_form.instance.verification_status = (
                             Organization.VerificationStatus.PENDING
                         )
@@ -60,7 +62,14 @@ def profile(request):
                     if receiver_form.instance.pk is None:
                         receiver_form.instance.organization = organization
                     receiver_form.save()
-            messages.success(request, "Your profile has been updated.")
+            if verification_reset:
+                messages.success(
+                    request,
+                    "Your profile is updated. Organisation details changed, "
+                    "so verification is pending review again.",
+                )
+            else:
+                messages.success(request, "Your profile has been updated.")
             return redirect("accounts:profile")
     return render(request, "accounts/profile.html", {
         "user_form": user_form,
