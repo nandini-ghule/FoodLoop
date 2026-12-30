@@ -160,6 +160,7 @@ body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);-
 .listing-state{display:inline-block;margin:5px 0;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:700}
 .listing-state-closed{background:#e5ebdf;color:#52664c}
 .listing-state-expired{background:#f2e6dd;color:#8b5142}
+.listing-close-form{display:inline-block;margin-top:8px}
 .listing-card>p{color:var(--muted);font-size:13px;line-height:1.65}
 .listing-notes{padding:10px 12px;background:#f5f3e9;border-radius:3px}
 .listing-card dl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}
